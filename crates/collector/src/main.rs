@@ -6,7 +6,7 @@
 //! Variables : `GITHUB_TOKEN` (facultatif) active les appels à l'API GitHub.
 
 use awesome_core::analyze::{compute_stats, days_from_civil, summarize_categories};
-use awesome_core::model::{GithubRepo, Overrides};
+use awesome_core::model::{GithubRelease, GithubRepo, Overrides};
 use awesome_core::taxonomy::Taxonomy;
 use awesome_core::{build_tools, source, BuildInput, Extra};
 use serde_json::json;
@@ -154,6 +154,14 @@ fn fetch_extra(agent: &ureq::Agent, repo: &str, token: Option<&str>, readmes: bo
             },
             Err(e) => eprintln!("avertissement : {e}"),
         }
+        // Dernière publication stable ; un 404 signifie simplement « aucune release ».
+        if let Ok(body) = get_text(
+            agent,
+            &format!("https://api.github.com/repos/{repo}/releases/latest"),
+            Some(t),
+        ) {
+            extra.release = serde_json::from_str::<GithubRelease>(&body).ok();
+        }
     }
     extra
 }
@@ -236,8 +244,11 @@ fn main() {
     let tax = Taxonomy::from_yaml(&tax_text).unwrap_or_else(|e| die(&format!("taxonomie : {e}")));
     tax.validate().unwrap_or_else(|e| die(&e));
 
-    let projects = source::parse_projects(&load(&agent, &args.projects))
+    let (projects, fixed) = source::parse_projects(&load(&agent, &args.projects))
         .unwrap_or_else(|e| die(&format!("projects.json : {e}")));
+    if fixed > 0 {
+        eprintln!("avertissement : projects.json : {fixed} virgule(s) en trop ignorée(s)");
+    }
     let live_md = load(&agent, &args.live);
     let live = source::parse_live(&live_md);
     let source_refreshed = live_md

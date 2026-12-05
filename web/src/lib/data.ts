@@ -31,6 +31,10 @@ export interface Tool {
   status: string;
   created_at: string | null;
   open_issues: number | null;
+  /** Étiquette de la dernière release GitHub stable (ex. « v0.40.21 »). */
+  latest_version: string | null;
+  /** Date de cette release (AAAA-MM-JJ). */
+  latest_release: string | null;
   first_seen: string;
   updated_at: string;
   reviewed: string[];

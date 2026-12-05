@@ -49,6 +49,7 @@
   const SORTS = {
     stars: { label: 'Popularité', fn: (a: Tool, b: Tool) => (b.stars ?? 0) - (a.stars ?? 0) },
     recent: { label: 'Activité récente', fn: (a: Tool, b: Tool) => (b.last_push ?? '').localeCompare(a.last_push ?? '') },
+    release: { label: 'Dernière version', fn: (a: Tool, b: Tool) => (b.latest_release ?? '').localeCompare(a.latest_release ?? '') },
     name: { label: 'Nom', fn: (a: Tool, b: Tool) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }) },
     added: { label: "Date d'ajout", fn: (a: Tool, b: Tool) => b.first_seen.localeCompare(a.first_seen) }
   };
@@ -153,7 +154,7 @@
   }
 
   function exportCsv() {
-    const cols: (keyof Tool)[] = ['name', 'category', 'summary', 'repo', 'stars', 'license', 'license_family', 'language', 'status', 'last_push', 'features', 'deployment', 'interfaces', 'hardware', 'openai_compatible'];
+    const cols: (keyof Tool)[] = ['name', 'category', 'summary', 'repo', 'stars', 'license', 'license_family', 'language', 'status', 'last_push', 'latest_version', 'latest_release', 'features', 'deployment', 'interfaces', 'hardware', 'openai_compatible'];
     const esc = (v: unknown) => {
       const s = Array.isArray(v) ? v.join('|') : v == null ? '' : String(v);
       return /[",\n;]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
@@ -263,7 +264,7 @@
           <thead>
             <tr>
               <th>Outil</th><th>Catégorie</th><th class="num">Étoiles</th><th>Licence</th><th>Langage</th>
-              <th>Activité</th><th>Dernier push</th><th><span class="sr-only">Comparer</span></th>
+              <th>Activité</th><th>Version</th><th>Dernier push</th><th><span class="sr-only">Comparer</span></th>
             </tr>
           </thead>
           <tbody>
@@ -275,6 +276,7 @@
                 <td>{t.license ?? LICENSE_FAMILIES[t.license_family]}</td>
                 <td>{t.language ?? '—'}</td>
                 <td><Activity status={t.status} /></td>
+                <td class="nowrap" title={t.latest_release ? fmtDate(t.latest_release) : ''}>{t.latest_version ?? '—'}</td>
                 <td class="nowrap">{fmtDate(t.last_push)}</td>
                 <td><CompareToggle id={t.id} name={t.name} /></td>
               </tr>
