@@ -7,7 +7,7 @@ pub mod model;
 pub mod source;
 pub mod taxonomy;
 
-use model::{GithubRepo, LiveRow, Overrides, SourceProject, Tool};
+use model::{GithubRelease, GithubRepo, LiveRow, Overrides, SourceProject, Tool};
 use std::collections::{BTreeMap, HashMap};
 use taxonomy::{Corpus, Taxonomy};
 
@@ -38,6 +38,7 @@ pub fn slugify(s: &str) -> String {
 pub struct Extra {
     pub readme: String,
     pub github: Option<GithubRepo>,
+    pub release: Option<GithubRelease>,
 }
 
 pub struct BuildInput<'a> {
@@ -73,6 +74,7 @@ pub fn build_tools(input: &BuildInput) -> Result<Vec<Tool>, String> {
         let live = input.live.get(&key);
         let extra = input.extras.get(&key);
         let gh = extra.and_then(|e| e.github.as_ref());
+        let release = extra.and_then(|e| e.release.as_ref());
         let source_available = p.tier.as_deref() == Some("source-available");
 
         let mut tags = Vec::new();
@@ -139,6 +141,12 @@ pub fn build_tools(input: &BuildInput) -> Result<Vec<Tool>, String> {
                 .and_then(|g| g.created_at.as_deref())
                 .map(|d| d[..10.min(d.len())].to_string()),
             open_issues: gh.and_then(|g| g.open_issues_count),
+            latest_version: release
+                .and_then(|r| r.tag_name.clone())
+                .filter(|t| !t.trim().is_empty()),
+            latest_release: release
+                .and_then(|r| r.published_at.as_deref())
+                .map(|d| d[..10.min(d.len())].to_string()),
             first_seen: input
                 .first_seen
                 .get(&id)

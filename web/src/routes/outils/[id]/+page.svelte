@@ -50,6 +50,7 @@
 <dl class="metrics">
   <div><dt>Étoiles</dt><dd>★ {fmt(t.stars)}</dd></div>
   <div><dt>Activité</dt><dd><Activity status={t.status} /></dd></div>
+  <div><dt>Dernière version</dt><dd title={t.latest_release ? `Publiée le ${fmtDate(t.latest_release)}` : ''}>{#if t.latest_version}<a href={`${t.repo}/releases/tag/${encodeURIComponent(t.latest_version)}`} rel="external noopener">{t.latest_version}</a>{#if t.latest_release} <small>({relativeDays(t.latest_release)})</small>{/if}{:else}—{/if}</dd></div>
   <div><dt>Dernier push</dt><dd>{relativeDays(t.last_push)}</dd></div>
   <div><dt>Licence</dt><dd title={t.license_note ?? ''}>{t.license ?? LICENSE_FAMILIES[t.license_family]}</dd></div>
   <div><dt>Langage</dt><dd>{t.language ?? '—'}</dd></div>

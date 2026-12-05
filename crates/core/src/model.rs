@@ -52,6 +52,15 @@ pub struct GithubRepo {
     pub license: Option<GithubLicense>,
 }
 
+/// Dernière publication (`/releases/latest` de l'API GitHub).
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct GithubRelease {
+    #[serde(default)]
+    pub tag_name: Option<String>,
+    #[serde(default)]
+    pub published_at: Option<String>,
+}
+
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct GithubLicense {
     #[serde(default)]
@@ -86,6 +95,12 @@ pub struct Tool {
     pub status: String,
     pub created_at: Option<String>,
     pub open_issues: Option<u64>,
+    /// Étiquette de la dernière publication GitHub (hors préversions), par exemple `v0.40.21`.
+    #[serde(default)]
+    pub latest_version: Option<String>,
+    /// Date de cette publication (AAAA-MM-JJ).
+    #[serde(default)]
+    pub latest_release: Option<String>,
     pub first_seen: String,
     pub updated_at: String,
     /// Champs saisis à la main (jamais écrasés par la collecte).

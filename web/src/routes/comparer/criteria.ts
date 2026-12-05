@@ -72,6 +72,8 @@ export function buildCriteria(selected: Tool[]): Criterion[] {
 
     { id: 'com:stars', group: 'community', label: 'Étoiles GitHub', best: 'max', get: (t) => text(fmt(t.stars), t.stars) },
     { id: 'com:last_push', group: 'community', label: 'Dernier push', best: 'max', get: (t) => text(t.last_push ? `${fmtDate(t.last_push)} (${relativeDays(t.last_push)})` : '—', t.last_push) },
+    { id: 'com:version', group: 'community', label: 'Dernière version', get: (t) => text(t.latest_version ? (t.latest_release ? `${t.latest_version} (${fmtDate(t.latest_release)})` : t.latest_version) : '—') },
+    { id: 'com:release', group: 'community', label: 'Date de la dernière version', best: 'max', get: (t) => text(t.latest_release ? `${fmtDate(t.latest_release)} (${relativeDays(t.latest_release)})` : '—', t.latest_release) },
     { id: 'com:status', group: 'community', label: 'Activité', get: (t) => text(STATUS_LABELS[t.status] ?? t.status) },
     { id: 'com:issues', group: 'community', label: 'Issues ouvertes', get: (t) => text(fmt(t.open_issues)) },
     { id: 'com:created', group: 'community', label: 'Création du dépôt', get: (t) => text(fmtDate(t.created_at)) },
@@ -87,7 +89,7 @@ export const PRESETS = {
   essentiel: {
     label: 'Essentiel',
     includes: (c: Criterion) =>
-      ['gen:category', 'gen:summary', 'gen:goal', 'com:stars', 'com:last_push', 'com:status', 'lic:license', 'lic:family', 'openai', 'dep:docker', 'iface:web-ui', 'iface:rest-api'].includes(c.id) ||
+      ['gen:category', 'gen:summary', 'gen:goal', 'com:stars', 'com:last_push', 'com:version', 'com:status', 'lic:license', 'lic:family', 'openai', 'dep:docker', 'iface:web-ui', 'iface:rest-api'].includes(c.id) ||
       c.group === 'features'
   },
   technique: {

@@ -3,8 +3,47 @@
 use crate::model::{LiveRow, SourceProject};
 use std::collections::HashMap;
 
-pub fn parse_projects(json: &str) -> Result<Vec<SourceProject>, serde_json::Error> {
-    serde_json::from_str(json)
+/// Lit `data/projects.json`. Les virgules en trop avant `}` ou `]` (erreur fréquente dans les
+/// contributions à la liste source) sont retirées avant l'analyse, pour qu'une faute de frappe
+/// en amont ne bloque pas la recollecte. Renvoie aussi le nombre de virgules retirées.
+pub fn parse_projects(json: &str) -> Result<(Vec<SourceProject>, usize), serde_json::Error> {
+    let (clean, fixed) = strip_trailing_commas(json);
+    serde_json::from_str(&clean).map(|p| (p, fixed))
+}
+
+/// Retire les virgules suivies (après d'éventuels blancs) de `}` ou `]`, hors chaînes JSON.
+pub fn strip_trailing_commas(json: &str) -> (String, usize) {
+    let chars: Vec<char> = json.chars().collect();
+    let mut out = String::with_capacity(json.len());
+    let (mut in_str, mut escaped, mut fixed) = (false, false, 0);
+    for (i, &c) in chars.iter().enumerate() {
+        if in_str {
+            out.push(c);
+            if escaped {
+                escaped = false;
+            } else if c == '\\' {
+                escaped = true;
+            } else if c == '"' {
+                in_str = false;
+            }
+            continue;
+        }
+        match c {
+            '"' => {
+                in_str = true;
+                out.push(c);
+            }
+            ',' if matches!(
+                chars[i + 1..].iter().find(|c| !c.is_whitespace()),
+                Some('}' | ']')
+            ) =>
+            {
+                fixed += 1;
+            }
+            _ => out.push(c),
+        }
+    }
+    (out, fixed)
 }
 
 /// Convertit « 22k », « 2.3k », « 1.2M » ou « 450 » en entier.
@@ -76,6 +115,16 @@ pub fn is_date(s: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn trailing_commas() {
+        let json = r#"[{"name": "a, }", "repo": "o/a", "category": "C", "description": "d",},]"#;
+        let (p, fixed) = parse_projects(json).unwrap();
+        assert_eq!(fixed, 2);
+        assert_eq!(p[0].name, "a, }");
+        let (_, fixed) = strip_trailing_commas(r#"{"a": "x\",]"}"#);
+        assert_eq!(fixed, 0);
+    }
 
     #[test]
     fn stars() {
